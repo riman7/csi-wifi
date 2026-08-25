@@ -1,3 +1,20 @@
+# unwarpping:
+# unwrapped_phase = np.unwrap(avg_phase)
+
+# def detrend_phase(phase):
+#     """Remove linear phase trend from an unwrapped CSI phase vector."""
+#     x = np.arange(len(phase))
+
+#     slope, intercept = np.polyfit(x, phase, 1)
+
+#     fitted_line = slope * x + intercept
+
+#     return phase - fitted_line
+
+# unwrapped_phase = np.unwrap(avg_phase)
+
+# calibrated_phase = detrend_phase(unwrapped_phase)
+
 #!/usr/bin/env python3
 """
 Real-time WiFi CSI amplitude & phase plotter for ESP32 (esp-csi csi_recv output).
@@ -63,6 +80,16 @@ def circular_mean(phases_stack, axis=0):
     sin_mean = np.mean(np.sin(phases_stack), axis=axis)
     cos_mean = np.mean(np.cos(phases_stack), axis=axis)
     return np.arctan2(sin_mean, cos_mean)
+
+def detrend_phase(phase):
+    """Remove linear phase trend from an unwrapped CSI phase vector."""
+    x = np.arange(len(phase))
+
+    slope, intercept = np.polyfit(x, phase, 1)
+
+    fitted_line = slope * x + intercept
+
+    return phase - fitted_line
 
 
 class SerialReader(threading.Thread):
@@ -136,6 +163,11 @@ def main():
     ax_amp.grid(True, alpha=0.3)
 
     (line_phase,) = ax_phase.plot([], [], color="tab:orange", marker="o", markersize=3)
+
+
+    ax_phase.legend()
+
+
     ax_phase.set_ylabel("Phase (rad)")
     ax_phase.set_xlabel("Subcarrier index")
     ax_phase.set_title("CSI Phase (window average)")
@@ -159,6 +191,9 @@ def main():
 
         avg_amplitude = np.mean(amps, axis=0)
         avg_phase = circular_mean(phases, axis=0)
+        unwrapped_phase = np.unwrap(avg_phase)
+
+        calibrated_phase = detrend_phase(unwrapped_phase)
 
         n = target_len
         x = np.arange(n)
@@ -170,10 +205,14 @@ def main():
         ax_amp.set_xlim(0, n - 1)
         ax_amp.set_ylim(0, max(avg_amplitude.max() * 1.1, 1))
 
-        line_phase.set_data(x, avg_phase)
+        # line_phase.set_data(x, avg_phase)
+
+
+        line_phase.set_data(x, calibrated_phase)
         ax_phase.set_xlim(0, n - 1)
 
         return line_amp, line_phase
+
 
     ani = animation.FuncAnimation(
         fig, update, interval=int(args.window * 1000), blit=False, cache_frame_data=False

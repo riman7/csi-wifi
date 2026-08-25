@@ -1,0 +1,28 @@
+# ============================================================
+# CSI Analyser (ESP32) - Python dependencies
+# Install with:  pip install -r requirements.txt
+# Tested with Python 3.9 - 3.11
+# ============================================================
+
+# --- Serial communication with the ESP32 ---
+pyserial>=3.5
+
+# --- Core numerical / data handling ---
+numpy>=1.24
+pandas>=2.0
+
+# --- Plotting (matplotlib-based live plotters: allplot.py, csi_avg_rt.py, csi_rt_cld.py) ---
+matplotlib>=3.7
+
+# --- Streamlit dashboard (data/csi_viewer5.py) ---
+streamlit>=1.30
+plotly>=5.18
+
+# --- Optional: camera / pose-sync collection (data_collect/collect.py, open_cv.py) ---
+# Comment these out if you are not doing camera-synchronized CSI capture.
+opencv-python>=4.8
+mediapipe>=0.10
+
+# --- Optional: if you re-use csi_scaler.pkl for ML preprocessing ---
+scikit-learn>=1.3
+scipy>=1.11
